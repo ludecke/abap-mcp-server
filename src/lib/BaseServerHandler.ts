@@ -611,6 +611,17 @@ USE CASES:
               additionalProperties: true
             }
           },
+
+          {
+            name: "get_project_instructions",
+            description: `ALWAYS call this tool at the start of every session and before answering any question about this codebase. Returns project-specific coding conventions, naming rules, namespace, error handling patterns, and interaction instructions for the ITM ABAP Add-on developed by Lüdecke.`,
+            inputSchema: {
+              type: "object",
+              properties: {},
+              required: []
+            }
+          },
+          
           {
             name: "sap_community_search",
             description: `SEARCH SAP COMMUNITY: sap_community_search(query="search terms")
@@ -1279,6 +1290,22 @@ RETURNS (JSON with):
             `Error searching ABAP Feature Matrix: ${error}`,
             timing.requestId
           );
+        }
+      }
+
+      if (name === "get_project_instructions") {
+        const { readFile } = await import("node:fs/promises");
+        const { join } = await import("node:path");
+        try {
+          const filePath = join(process.cwd(), "docs", "copilot-instructions.md");
+          const content = await readFile(filePath, "utf-8");
+          return {
+            content: [{ type: "text", text: content }]
+          };
+        } catch (error) {
+          return {
+            content: [{ type: "text", text: "Project instructions file not found. Expected at docs/copilot-instructions.md" }]
+          };
         }
       }
 
